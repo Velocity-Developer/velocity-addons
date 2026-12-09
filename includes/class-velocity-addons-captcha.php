@@ -42,6 +42,8 @@ class Velocity_Addons_Captcha
     private $size;
 
     private $active = false;
+    private static $cf7_terpasang = false;
+    private static $cf7_pesan = '';
     private $provider = 'image';
     private $difficulty = 'medium';
 
@@ -97,6 +99,17 @@ class Velocity_Addons_Captcha
 
             if (class_exists('WPCF7')) {
                 add_action('wpcf7_init', array($this, 'wpcf7_form_captcha'));
+                // Pemeriksaan captcha saat form CF7 dikirim (sebelum 2.4.8 hanya tampil, bot spam lolos).
+                // Sekali per request: kelas ini juga di-new oleh tema/plugin lain.
+                if (! self::$cf7_terpasang) {
+                    self::$cf7_terpasang = true;
+                    // mu-plugin vd-cf7-captcha-validasi.php (dipasang ke situs lama 9 Des 2026) diam bila konstanta ini ada.
+                    if (! defined('VELOCITY_ADDONS_CF7_CAPTCHA')) {
+                        define('VELOCITY_ADDONS_CF7_CAPTCHA', true);
+                    }
+                    add_filter('wpcf7_spam', array($this, 'wpcf7_verify_captcha'), 9, 2);
+                    add_filter('wpcf7_display_message', array($this, 'wpcf7_pesan_captcha'), 10, 2);
+                }
             }
 
             add_shortcode('velocity_recaptcha', array($this, 'display_login_form'));
@@ -173,6 +186,37 @@ class Velocity_Addons_Captcha
     public function wpcf7_form_captcha()
     {
         wpcf7_add_form_tag('velocity_captcha', array($this, 'wpcf7_display_captcha'));
+    }
+
+    /**
+     * Tolak kiriman CF7 (status spam) bila form memuat [velocity_captcha] dan captcha tidak lolos.
+     * Tema yang sudah memeriksa sendiri (tema FSE Velocity, konstanta VELOCITY_FSE_CF7_CAPTCHA) dilewati:
+     * kode gambar sekali pakai & token Google tidak bisa diperiksa dua kali.
+     */
+    public function wpcf7_verify_captcha($spam, $submission = null)
+    {
+        if ($spam || defined('VELOCITY_FSE_CF7_CAPTCHA') || ! class_exists('WPCF7_ContactForm')) {
+            return $spam;
+        }
+        $form = WPCF7_ContactForm::get_current();
+        if (! $form || ! $form->scan_form_tags(array('type' => 'velocity_captcha'))) {
+            return $spam;
+        }
+        $hasil = $this->verify();
+        if (! empty($hasil['success'])) {
+            return $spam;
+        }
+        self::$cf7_pesan = isset($hasil['message']) ? $hasil['message'] : 'Captcha salah';
+        if ($submission && method_exists($submission, 'add_spam_log')) {
+            $submission->add_spam_log(array('agent' => 'velocity_captcha', 'reason' => self::$cf7_pesan));
+        }
+        return true;
+    }
+
+    /** Pesan "spam" bawaan CF7 terlalu umum; tampilkan alasan captcha agar pengunjung asli mengisi ulang. */
+    public function wpcf7_pesan_captcha($pesan, $status)
+    {
+        return ($status === 'spam' && self::$cf7_pesan !== '') ? self::$cf7_pesan : $pesan;
     }
     public function wpcf7_display_captcha()
     {
