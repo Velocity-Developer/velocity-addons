@@ -765,6 +765,7 @@ class Custom_Admin_Option_Page
                             ['id' => 'captcha_velocity', 'sub' => 'provider', 'type' => 'select', 'title' => 'Provider', 'label' => 'Pilih jenis captcha yang digunakan.', 'options' => ['google' => 'Google reCaptcha v2', 'image' => 'Captcha Gambar']],
                             ['id' => 'captcha_velocity', 'sub' => 'aktif', 'type' => 'checkbox', 'title' => 'Captcha', 'std' => 1, 'label' => 'Aktifkan Captcha', 'desc' => 'Gunakan Captcha di Form Login, Komentar dan Velocity Toko. Untuk Contact Form 7 gunakan [velocity_captcha]'],
                             ['id' => 'captcha_velocity', 'sub' => 'difficulty', 'type' => 'select', 'title' => 'Tingkat Kesulitan', 'label' => 'Untuk Captcha Gambar', 'options' => ['easy' => 'Mudah', 'medium' => 'Sedang', 'hard' => 'Sulit']],
+                            ['id' => 'captcha_velocity', 'sub' => 'karakter', 'type' => 'select', 'title' => 'Jenis Karakter', 'label' => 'Untuk Captcha Gambar', 'options' => ['campur' => 'Huruf & angka', 'angka' => 'Hanya angka']],
                             ['id' => 'captcha_velocity', 'sub' => 'sitekey', 'type' => 'text', 'title' => 'Sitekey'],
                             ['id' => 'captcha_velocity', 'sub' => 'secretkey', 'type' => 'text', 'title' => 'Secretkey'],
                         ];
@@ -778,7 +779,7 @@ class Custom_Admin_Option_Page
                                     $visibilityStyle = 'display:none;';
                                 }
                             }
-                            if (isset($data['sub']) && $data['sub'] === 'difficulty') {
+                            if (isset($data['sub']) && in_array($data['sub'], ['difficulty', 'karakter'], true)) {
                                 $visibilityExpr = "(model['captcha_velocity'] && model['captcha_velocity']['provider'] === 'image')";
                                 if ($providerVal !== 'image') {
                                     $visibilityStyle = 'display:none;';

@@ -1563,6 +1563,7 @@ class Velocity_Addons_Admin_Settings_REST
                             'provider'  => array('type' => 'select', 'allowed' => array('google', 'image'), 'default' => 'image'),
                             'aktif'     => array('type' => 'bool', 'default' => 1),
                             'difficulty' => array('type' => 'select', 'allowed' => array('easy', 'medium', 'hard'), 'default' => 'medium'),
+                            'karakter'  => array('type' => 'select', 'allowed' => array('campur', 'angka'), 'default' => 'campur'),
                             'sitekey'   => array('type' => 'text', 'default' => ''),
                             'secretkey' => array('type' => 'text', 'default' => ''),
                         ),

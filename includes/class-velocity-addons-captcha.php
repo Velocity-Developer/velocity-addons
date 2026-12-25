@@ -46,6 +46,7 @@ class Velocity_Addons_Captcha
     private static $cf7_pesan = '';
     private $provider = 'image';
     private $difficulty = 'medium';
+    private $karakter = 'campur';
 
     public function __construct()
     {
@@ -56,6 +57,7 @@ class Velocity_Addons_Captcha
         $this->size         = wp_is_mobile() ? 'compact' : 'normal';
         $this->provider     = isset($captcha_velocity['provider']) ? $captcha_velocity['provider'] : 'image';
         $this->difficulty   = isset($captcha_velocity['difficulty']) ? $captcha_velocity['difficulty'] : 'medium';
+        $this->karakter     = isset($captcha_velocity['karakter']) ? $captcha_velocity['karakter'] : 'campur';
 
         if ($captcha_aktif) {
 
@@ -480,7 +482,7 @@ class Velocity_Addons_Captcha
 
     private function random_code($length = 6)
     {
-        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $chars = $this->karakter === 'angka' ? '0123456789' : 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
         $out = '';
         for ($i = 0; $i < $length; $i++) {
             $out .= substr($chars, wp_rand(0, strlen($chars) - 1), 1);
